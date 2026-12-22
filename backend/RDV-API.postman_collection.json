@@ -1,0 +1,332 @@
+{
+  "info": {
+    "name": "RDV API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "rdvId",
+      "value": ""
+    },
+    {
+      "key": "demain",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "01 Inscription",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Awa Diop\",\n  \"email\": \"awa@email.com\",\n  \"mot_de_passe\": \"secret123\",\n  \"telephone\": \"+221770000000\"\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j.token) pm.collectionVariables.set('token', j.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Connexion",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"awa@email.com\",\n  \"mot_de_passe\": \"secret123\"\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j.token) pm.collectionVariables.set('token', j.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Mon profil",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/me"
+        }
+      }
+    },
+    {
+      "name": "04 Modifier profil",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/me"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Awa Diop\",\n  \"telephone\": \"+221771111111\"\n}"
+        }
+      }
+    },
+    {
+      "name": "05 Photo de profil",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/me/photo"
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "photo",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 Liste des services",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/services"
+        }
+      }
+    },
+    {
+      "name": "07 Créneaux de demain",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/slots?date={{demain}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = new Date(Date.now() + 86400000);",
+              "pm.collectionVariables.set('demain', d.toISOString().slice(0,10));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Créer un rendez-vous",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"service_id\": 1,\n  \"date_rdv\": \"{{demain}}\",\n  \"heure_rdv\": \"10:00\",\n  \"notes\": \"Premier rendez-vous\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = new Date(Date.now() + 86400000);",
+              "pm.collectionVariables.set('demain', d.toISOString().slice(0,10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j.id) pm.collectionVariables.set('rdvId', j.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Doublon de créneau (attendu : 409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"service_id\": 2,\n  \"date_rdv\": \"{{demain}}\",\n  \"heure_rdv\": \"10:00\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = new Date(Date.now() + 86400000);",
+              "pm.collectionVariables.set('demain', d.toISOString().slice(0,10));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Rendez-vous à venir",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments?filter=upcoming"
+        }
+      }
+    },
+    {
+      "name": "11 Modifier le rendez-vous",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/{{rdvId}}"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"heure_rdv\": \"11:30\"\n}"
+        }
+      }
+    },
+    {
+      "name": "12 Annuler le rendez-vous",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/{{rdvId}}"
+        }
+      }
+    },
+    {
+      "name": "13 Historique",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments?filter=history"
+        }
+      }
+    },
+    {
+      "name": "14 Sans token (attendu : 401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    }
+  ]
+}
